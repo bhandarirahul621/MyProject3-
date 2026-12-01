@@ -215,3 +215,9 @@ and the page shows "992.50" / "1,000.00". Priya and Sam should pick one. File: `
 - New tests: `tests/qa-strategy-independent.test.js`, `tests/qa-engine-gaps.test.js` (both already in commits made by another session).
 - This report: `Docs/qa/qa-report-first-draft.md`.
 - No app code modified by QA.
+
+## Follow-up (orchestrator, 2026-12-01)
+M1–M4 fixed by Jordan after this report: persistent `#source-notice` (M1; US-9 checks should now read
+`#source-notice`, not `#message`), US-5 updated to two decimals (M2), `tests/hint-reasons.test.js` added
+with 63 tests (M3), architecture seed default corrected (M4). Re-verified: `npm test` 190 tests,
+189 pass, 0 fail, 1 todo; browser smoke at 375px shows the notice after Deal with 0 page errors.
