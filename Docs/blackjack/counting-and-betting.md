@@ -35,6 +35,9 @@ TC for betting = Math.floor(RC * 52 / cardsRemaining)   // floor = round toward 
   numerator) so exact multiples like RC = 6 with 104 cards left give exactly 3 with no floating-point error.
 - The bet for a round uses RC and `cardsRemaining` **at BETTING**, after the previous round settled and after any
   reshuffle. At that moment there are no cards on the table, and `cardsRemaining ≥ 78`, so decks remaining ≥ 1.5.
+- **Warning about published TC frequency tables:** many round the TC to the nearest whole number (+1.5 counts as +2).
+  Those tables show about 20% of rounds at "+2 and up" for 6 decks / 75%; with **our floor** it's about 15%. Only compare
+  against tables that state they floor (see `expected-results.md` note A).
 - UI: show RC, decks remaining to 1 decimal, and exact TC to 1 decimal. The bet suggestion shows the floored TC.
 - Playable game (Deck of Cards API): `cardsRemaining` is the API's `remaining` field after the last draw.
 
@@ -161,3 +164,9 @@ comparable. At 1,000 units, ruin for flat or the 1–8 ramp is practically impos
 | Mimic the dealer | `strategy-chart.md` §7 | 1 unit always |
 | Hi-Lo counting | Basic strategy (no index plays) | Hi-Lo ramp, §4 |
 | Martingale | Basic strategy | Martingale, §7 |
+
+## Changelog
+
+**2026-12-01 (Vic):** added the warning in §3 about rounded vs floored true-count tables. My own reference figures for
+TC frequency and the Hi-Lo bet came from a rounded table and were too high; they're corrected in `expected-results.md`
+(#4–#8). No change to the spec itself: floor, the ramp and the Martingale rules stand as written.
