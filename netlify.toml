@@ -1,0 +1,29 @@
+# Netlify configuration for the Blackjack Strategy Lab
+# ------------------------------------------------------------
+# This is a static site: plain HTML/CSS/JS in site/, no build step.
+# Netlify reads this file automatically when the site is linked to GitHub
+# ("Import from Git"). Settings here override what is typed into the Netlify UI.
+# Note: a drag-and-drop deploy of the site/ folder does NOT include this file
+# (it lives at the repo root), so these headers only apply to Git-based deploys.
+
+[build]
+  # Folder Netlify serves to visitors.
+  publish = "site"
+  # Empty on purpose: there is nothing to compile or bundle.
+  command = ""
+
+# Security headers for every page and file.
+# Deliberately NO Content-Security-Policy and NO Cross-Origin-Embedder-Policy yet:
+# the game loads card images from deckofcardsapi.com and calls its API with fetch(),
+# and a strict policy could silently block both. Revisit once the app is stable.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Browsers must trust the server's file type (stops "sniffing" a file as a script).
+    X-Content-Type-Options = "nosniff"
+    # Only send our origin (not full page paths) to other sites such as deckofcardsapi.com.
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Don't allow other websites to show this site inside a frame (clickjacking protection).
+    X-Frame-Options = "DENY"
+    # The game needs none of these browser features, so switch them off.
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
