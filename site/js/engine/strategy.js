@@ -170,36 +170,86 @@ function dealerIsWeak(upRank) {
 }
 
 /**
- * One plain sentence explaining WHY, by chart region.
- * These are first-draft wordings; Vic owns the final texts (backlog open question 4).
+ * Vic's approved "why" sentences (Docs/blackjack/hint-reasons.md §1), keyed by his situation keys.
+ * Copied word for word: change them only in that doc first.
  */
-function reasonFor(action, cell, upRank) {
+export const HINT_REASONS = Object.freeze({
+  'P-A': 'Each ace is a strong start; together they only make a soft 12.',
+  'P-8': 'Two 8s make 16, the worst total there is; two hands that each start with an 8 win more and lose less.',
+  'P-WEAK': 'The dealer\'s weak card busts often, so two hands with a bet on each earn more than this pair played as one hand.',
+  'P-OTHER': 'Two hands that each start with this card do better than the pair played as one total.',
+  'D-WEAK': 'The dealer\'s weak card busts often, so this is a good moment to double your bet for just one card.',
+  'D-STRONG': 'Your total is higher than the dealer\'s card, and a 10-value card gives you 20 or 21, so double your bet.',
+  'S-10S': '20 is already a great hand; do not break it up.',
+  'S-9S-7': '18 already beats what this dealer card usually makes.',
+  'S-9S-STRONG': 'Against a 10 or an ace, two hands starting with 9 would do worse than one 18, so keep the 18.',
+  'S-SOFT': 'Soft 18 or better is already a good total against this dealer card, so keep it.',
+  'S-HARD17': 'Another card would bust this total too often, so stand and make the dealer beat it.',
+  'S-STIFF': 'The dealer shows a weak card and must draw to 17, so let the dealer take the risk of busting.',
+  'H-LOW': 'You cannot bust with one more card, so take it.',
+  'H-SOFT18': 'Soft 18 loses more often than it wins against a dealer 9, 10 or ace, and one more card can\'t bust you, so take one.',
+  'H-SOFT': 'A soft hand can\'t bust with one more card, and this total is too low to stand on, so take a card.',
+  'H-12-WEAK': 'Only a 10-value card can bust your 12, and a dealer 2 or 3 doesn\'t bust often enough to rely on, so take a card.',
+  'H-STIFF': 'The dealer\'s strong card will usually end on 17 or more, so a total of 16 or less has to try to improve.',
+});
+
+/**
+ * How the reason should "see" the hand. Vic's rule: a pair that is hit or stood (not split) is read
+ * by its hard total (4,4 = hard 8), except 9s and 10s, which keep their own stand sentences.
+ * Without this, 4,4 vs 3 had no total and got a 12–16 sentence instead of "You cannot bust".
+ * @returns {{ table: 'pair'|'soft'|'hard', row: string|number }}
+ */
+function cellForReason(action, cell) {
+  const keepsPairReading = action === 'split' || cell.row === '9' || cell.row === '10';
+  if (cell.table !== 'pair' || keepsPairReading) return cell;
+  return { table: 'hard', row: 2 * Number(cell.row) }; // rows here are '2'..'8'
+}
+
+/** Split keys: aces, 8s, then any other pair by the dealer's card. */
+function splitKey(cell, weak) {
+  if (cell.row === 'A') return 'P-A';
+  if (cell.row === '8') return 'P-8';
+  return weak ? 'P-WEAK' : 'P-OTHER';
+}
+
+/** Stand keys, checked in Vic's order (the first match wins). */
+function standKey(cell, up, weak) {
+  if (cell.table === 'pair' && cell.row === '10') return 'S-10S';
+  if (cell.table === 'pair' && cell.row === '9') return up === '7' ? 'S-9S-7' : 'S-9S-STRONG';
+  if (cell.table === 'soft') return 'S-SOFT';
+  if (cell.row >= 17) return 'S-HARD17';
+  return weak ? 'S-STIFF' : 'S-HARD17'; // hard 12–16 is only ever stood on vs 2–6
+}
+
+/** Hit keys, checked in Vic's order (the first match wins). */
+function hitKey(cell, up) {
+  if (cell.table === 'hard' && cell.row <= 11) return 'H-LOW';
+  if (cell.table === 'soft') return cell.row === 18 ? 'H-SOFT18' : 'H-SOFT';
+  if (cell.row === 12 && (up === '2' || up === '3')) return 'H-12-WEAK';
+  return 'H-STIFF';
+}
+
+/**
+ * Which of Vic's situation keys (hint-reasons.md §1) explains this recommendation.
+ * Exported so tests can check that every chart cell lands on the right key.
+ * @param {'hit'|'stand'|'double'|'split'} action the action actually recommended (after fallbacks)
+ * @param {{ table: 'pair'|'soft'|'hard', row: string|number }} cell the chart cell actually used
+ * @param {string} upRank dealer up card, raw rank (e.g. 'K')
+ * @returns {string} a key of HINT_REASONS, e.g. 'H-STIFF'
+ */
+export function reasonKey(action, cell, upRank) {
+  const up = chartRank(upRank);
   const weak = dealerIsWeak(upRank);
-  if (action === 'split') {
-    if (cell.row === 'A') return 'Each ace is a strong start; together they only make a soft 12.';
-    if (cell.row === '8') return 'Two 8s make 16, the worst total; two hands starting with 8 do much better.';
-    return weak
-      ? 'The dealer is likely to bust, so put more money on the table with two hands.'
-      : 'Two hands starting from this card win more than the pair played as one total.';
-  }
-  if (action === 'double') {
-    return weak
-      ? 'The dealer shows a weak card and you are likely to improve, so get more money in.'
-      : 'One more card will often give you a strong total, and the dealer is not ahead yet.';
-  }
-  const total = cell.table === 'pair' ? null : cell.row;
-  if (action === 'stand') {
-    if (cell.table === 'pair' && cell.row === '10') return '20 is already a great hand; do not break it up.';
-    if (total !== null && total >= 17) return 'This total is strong enough; another card risks busting.';
-    if (cell.table === 'pair' && cell.row === '9') return '18 already beats what this dealer card usually makes.';
-    return 'The dealer shows a weak card and must draw to 17, so let the dealer take the risk of busting.';
-  }
-  // hit
-  if (cell.table === 'soft') return 'A soft hand cannot bust with one card, so improving it is free.';
-  if (total !== null && total <= 11) return 'You cannot bust with one more card, so take it.';
-  return weak
-    ? 'Even against this card, the dealer usually beats a total this low, so try to improve.'
-    : 'The dealer will usually reach 17 or more, so standing on this total loses more often.';
+  const seen = cellForReason(action, cell);
+  if (action === 'split') return splitKey(seen, weak);
+  if (action === 'double') return weak ? 'D-WEAK' : 'D-STRONG';
+  if (action === 'stand') return standKey(seen, up, weak);
+  return hitKey(seen, up);
+}
+
+/** One plain sentence explaining WHY (Vic's approved wording). */
+function reasonFor(action, cell, upRank) {
+  return HINT_REASONS[reasonKey(action, cell, upRank)];
 }
 
 /**
@@ -209,7 +259,7 @@ function reasonFor(action, cell, upRank) {
  * @param {object} rules
  * @param {string[]} legal legalActions(state)
  * @returns {{ action: string, code: string, text: string }}
- *   e.g. 'Hard 16 vs 10: Hit. The dealer will usually reach 17 or more, ...'
+ *   e.g. 'Hard 16 vs 10: Hit. The dealer's strong card will usually end on 17 or more, ...'
  */
 export function strategyHint(playerCards, dealerUpRank, rules, legal) {
   const { first, used, action } = resolveLookup(playerCards, dealerUpRank, legal);

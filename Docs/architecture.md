@@ -413,9 +413,11 @@ A new shoe is **empty** (`remaining() === 0`) until the first `shuffle()`.
 ### 5.4 `api-card-source.js`
 ```js
 export const API_BASE = 'https://deckofcardsapi.com/api/deck';
-export function createApiCardSource({ deckCount = 6, fetchFn = globalThis.fetch, timeoutMs = 5000,
+export function createApiCardSource({ deckCount = 6, fetchFn = globalThis.fetch, timeoutMs = 2000,
                                       retryDelayMs = 500 } = {})   // → CardSource (kind 'api')
 ```
+Worst case for an unreachable API: 2 s timeout + 0.5 s wait + 2 s retry = **4.5 s** before the fallback to the
+local shoe, inside US-9's 5-second limit.
 Internals (follow the `fetch-and-async-js` and `deck-of-cards-api` skills):
 - `apiGet(path)`: `fetchFn(url, { signal })` with an `AbortController` timeout; parse JSON; if `!data.success`
   throw an `Error(data.error)` with `.status = res.status` (some errors arrive with HTTP 200). On a network

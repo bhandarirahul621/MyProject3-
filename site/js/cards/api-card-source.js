@@ -24,11 +24,14 @@ function apiError(message, status) {
 }
 
 /**
+ * Timing: a dead API costs at most timeoutMs + retryDelayMs + timeoutMs = 2 + 0.5 + 2 = 4.5 seconds
+ * before the error reaches withFallback, so the switch to the local shoe stays within the
+ * 5 seconds that US-9 allows.
  * @param {{ deckCount?: number, fetchFn?: Function, timeoutMs?: number, retryDelayMs?: number }} [options]
  * @returns {import('./card-source.js').CardSource}
  */
 export function createApiCardSource({
-  deckCount = 6, fetchFn = globalThis.fetch, timeoutMs = 5000, retryDelayMs = 500,
+  deckCount = 6, fetchFn = globalThis.fetch, timeoutMs = 2000, retryDelayMs = 500,
 } = {}) {
   let deckId = null;
   let cardsLeft = 0;
