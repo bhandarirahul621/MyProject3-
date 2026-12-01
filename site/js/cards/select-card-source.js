@@ -32,6 +32,10 @@ export function withFallback(primary, fallback, { onSwitch = () => {} } = {}) {
       return current.kind;
     },
     deckCount: primary.deckCount,
+    /** The local shoe's seed once we are on it (shown in the page header). */
+    get seed() {
+      return current.seed;
+    },
     async shuffle() {
       if (current === fallback) return fallback.shuffle();
       try {

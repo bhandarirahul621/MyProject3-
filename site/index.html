@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blackjack Strategy Lab</title>
+  <meta name="description" content="Play blackjack with basic-strategy hints and a Hi-Lo count, and compare techniques with a fast simulator.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Blackjack Strategy Lab</h1>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="play">Play</button>
+      <button id="tab-sim" type="button" role="tab" aria-selected="false" aria-controls="sim">Simulator</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ======================= PLAY ======================= -->
+    <section id="play" role="tabpanel" aria-labelledby="tab-play">
+      <div class="status-bar">
+        <p>Bankroll: <strong id="bankroll">1,000.00</strong> chips
+          <span id="on-table" class="muted"></span></p>
+        <p id="shoe-status" class="muted">Shuffling…</p>
+        <p id="source-status" class="muted"></p>
+      </div>
+
+      <div id="table" class="table" data-phase="BETTING">
+        <div class="area">
+          <h2>Dealer <span id="dealer-total" class="total"></span></h2>
+          <div id="dealer-cards" class="cards" aria-label="Dealer's cards"></div>
+        </div>
+        <div class="area">
+          <h2>You</h2>
+          <div id="player-hands" class="hands"></div>
+        </div>
+      </div>
+
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <div class="controls">
+        <div class="bet-row">
+          <label for="bet-input">Bet (chips)</label>
+          <input id="bet-input" type="number" min="1" max="500" step="1" value="10" inputmode="numeric">
+          <button id="deal-btn" type="button" class="primary">Deal</button>
+          <button id="reset-btn" type="button" hidden>Reset bankroll</button>
+        </div>
+        <p id="bet-help" class="help" aria-live="polite"></p>
+        <div class="action-row" role="group" aria-label="Actions">
+          <button type="button" data-action="hit">Hit</button>
+          <button type="button" data-action="stand">Stand</button>
+          <button type="button" data-action="double">Double</button>
+          <button type="button" data-action="split">Split</button>
+          <button type="button" data-action="surrender" hidden>Surrender</button>
+          <button id="hint-btn" type="button" class="secondary">Hint</button>
+        </div>
+        <p id="hint-text" class="hint" aria-live="polite"></p>
+      </div>
+
+      <section class="count" aria-labelledby="count-heading">
+        <div class="count-head">
+          <h2 id="count-heading">Hi-Lo count</h2>
+          <button id="count-toggle" type="button" aria-controls="count-panel" aria-expanded="true">Hide count</button>
+        </div>
+        <dl id="count-panel" class="count-panel">
+          <div><dt>Running count</dt><dd id="running-count">0</dd></div>
+          <div><dt>True count</dt><dd id="true-count">0.0</dd></div>
+          <div><dt>Decks remaining</dt><dd id="decks-left">6.0</dd></div>
+          <div><dt>Hi-Lo ramp bet</dt><dd id="ramp-bet">10</dd></div>
+        </dl>
+        <p class="help">2–6 count +1, 7–9 count 0, 10s and aces count −1. The dealer's face-down card
+          is counted only when it is turned over. True count = running count ÷ decks remaining.</p>
+      </section>
+    </section>
+
+    <!-- ===================== SIMULATOR ===================== -->
+    <section id="sim" role="tabpanel" aria-labelledby="tab-sim" hidden>
+      <h2>Compare two techniques</h2>
+      <p class="help">Both techniques play the same shuffled shoes (same seed) with the lab rules:
+        6 decks, dealer stands on soft 17, double after split, blackjack pays 3:2, reshuffle below 78 cards.
+        Results are in units (1 unit = the base bet).</p>
+
+      <form id="sim-form" class="sim-form" novalidate>
+        <fieldset>
+          <legend>Strategy A</legend>
+          <label for="sim-a-play">Playing style</label>
+          <select id="sim-a-play"></select>
+          <label for="sim-a-betting">Betting</label>
+          <select id="sim-a-betting"></select>
+        </fieldset>
+        <fieldset>
+          <legend>Strategy B</legend>
+          <label for="sim-b-play">Playing style</label>
+          <select id="sim-b-play"></select>
+          <label for="sim-b-betting">Betting</label>
+          <select id="sim-b-betting"></select>
+        </fieldset>
+        <fieldset>
+          <legend>Run</legend>
+          <label for="sim-hands">Hands (10,000 to 10,000,000)</label>
+          <input id="sim-hands" type="number" min="10000" max="10000000" step="1" value="1000000" inputmode="numeric">
+          <label for="sim-seed">Seed</label>
+          <input id="sim-seed" type="number" min="0" step="1" value="12345" inputmode="numeric">
+          <div class="sim-buttons">
+            <button id="sim-run" type="submit" class="primary">Run</button>
+            <button id="sim-cancel" type="button" hidden>Cancel</button>
+          </div>
+          <p id="sim-help" class="help" aria-live="polite"></p>
+        </fieldset>
+      </form>
+
+      <div class="sim-progress">
+        <progress id="sim-progress" max="1" value="0"></progress>
+        <span id="sim-progress-label" class="muted" aria-live="polite"></span>
+      </div>
+
+      <div id="sim-results" class="sim-results" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>A learning lab. No real money. Cards from the free
+      <a href="https://deckofcardsapi.com/">Deck of Cards API</a> when it is reachable.</p>
+  </footer>
+</body>
+</html>
