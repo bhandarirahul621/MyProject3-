@@ -105,6 +105,8 @@ input, select {
 .hand[data-result='lose'] .hand-result,
 .hand[data-result='surrender'] .hand-result { color: var(--lose); }
 
+/* Persistent "which cards am I using?" banner (US-9). Words carry the meaning; colour only frames it. */
+.source-notice { margin: 12px 0 0; padding: 6px 12px; border-left: 4px solid var(--accent); background: var(--panel-bg); font-weight: 600; }
 .message { min-height: 1.5em; font-weight: 600; margin: 12px 0; }
 .message.win { color: var(--win); }
 .message.lose { color: var(--lose); }

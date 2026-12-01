@@ -200,7 +200,7 @@ function renderCount(view) {
  * Rebuild the Play section from the view model. Safe to call as often as you like.
  * @param {{
  *   state: object, legal: string[], busy: boolean, hint: string|null, message: string,
- *   messageTone?: ''|'win'|'lose', countVisible: boolean,
+ *   sourceNotice?: string, messageTone?: ''|'win'|'lose', countVisible: boolean,
  *   count: { running: number, trueCount: number, tcFloor: number, decksLeft: number, rampBet: number|null },
  *   shoe: { remaining: number, cutCard: number, sourceLabel: string }
  * }} view
@@ -211,6 +211,10 @@ export function renderTable(view) {
   renderStatus(view);
   renderDealer(state);
   $('#player-hands').replaceChildren(...state.hands.map((hand, i) => handElement(hand, i, state)));
+  // The source notice is never cleared by a deal; it is hidden only when there is nothing to say.
+  const notice = $('#source-notice');
+  notice.textContent = view.sourceNotice || '';
+  notice.hidden = !view.sourceNotice;
   const message = $('#message');
   message.textContent = view.message || '';
   message.className = `message ${view.messageTone || ''}`.trim();

@@ -73,7 +73,7 @@ Acceptance criteria:
 - Given both the dealer and I have blackjack, then it's a push and my stake is returned.
 - Given the dealer's up card is an ace or 10-value, when the deal completes, then the dealer checks for blackjack before I act; if the dealer has blackjack, the hole card is shown and the round ends (no insurance offered in this draft).
 - Given a push, then the bankroll is the same as before the deal.
-- Given payouts can be half chips (e.g. a 5-chip blackjack wins 7.5), then the bankroll shows one decimal place when needed.
+- Given payouts can be half chips (e.g. a 5-chip blackjack wins 7.50), then the bankroll always shows **two decimal places** (e.g. 992.50, 1,000.00). (changed per QA M2: two decimals, matching architecture §7)
 - Given my bankroll falls below 1 chip, then a **Reset bankroll** button restores 1,000 chips.
 - Given each round ends, then a result line shows each hand's outcome (Win / Lose / Push / Blackjack / Bust) and the net chips for the round.
 

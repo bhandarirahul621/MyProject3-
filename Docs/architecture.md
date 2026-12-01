@@ -563,9 +563,9 @@ Stable element ids (QA's Playwright tests rely on these; tell QA before renaming
 | Header | `#bankroll`, `#shoe-status` ("212 cards left · reshuffle below 78"), `#source-status` ("Cards: Deck of Cards API" / "Cards: local shoe (seed 42)") |
 | Table | `#table` with `data-phase="<phase>"`; `#dealer-cards`, `#dealer-total`, `#player-hands` (one `.hand` per hand, `.active` on the active one, `data-result` after settlement) |
 | Controls | `#bet-input` (number, min 1, default 10), `#deal-btn`, buttons `[data-action="hit"\|"stand"\|"double"\|"split"\|"surrender"]` (surrender hidden while `rules.surrender` is false), `#hint-btn` |
-| Messages | `#hint-text`, `#message` (`aria-live="polite"`: results, errors, "Card API unavailable, switched to a local shoe") |
+| Messages | `#hint-text`; `#source-notice` (`role="status"`, persistent for the whole session: "Using local cards (?source=local)." or "Card API unavailable: using local cards."; `hidden` while the API is in use; added for QA M1); `#message` (`aria-live="polite"`: per-round results, errors and the one-time fallback reason; cleared at every deal) |
 | Count | `#count-toggle`, `#count-panel` with `#running-count`, `#true-count`, `#decks-left`, `#ramp-bet` |
-| Simulator | `#sim-a-play`, `#sim-a-betting`, `#sim-b-play`, `#sim-b-betting` (selects filled from the registries; A defaults to basic/flat, B to basic/hilo-ramp), `#sim-hands` (default 1000000), `#sim-seed` (default 42), `#sim-run`, `#sim-progress` (`<progress>`), `#sim-results` |
+| Simulator | `#sim-a-play`, `#sim-a-betting`, `#sim-b-play`, `#sim-b-betting` (selects filled from the registries; A defaults to basic/flat, B to basic/hilo-ramp), `#sim-hands` (default 1000000), `#sim-seed` (default 12345, per US-10; the engine functions' own `seed = 42` default in §6 is unchanged), `#sim-run`, `#sim-progress` (`<progress>`), `#sim-results` |
 
 `ui/table-view.js`
 ```js
@@ -603,8 +603,12 @@ Verdict: if `diff.significant`, "B beats A by X units per 100 hands (± Y)" (or 
 const rules = LAB_RULES;
 let state = createGame(rules, 1000);
 let busy = false, hint = null, message = '', seenShuffles = 0;
+let sourceNotice = forcedLocal ? 'Using local cards (?source=local).' : ''; // never cleared by a deal (QA M1)
 const source = pickCardSource({ search: location.search, deckCount: rules.decks,
-  onSwitch: (reason) => { message = `Card API unavailable (${reason}). Switched to a local shoe; count reset.`; } });
+  onSwitch: (reason) => {
+    sourceNotice = 'Card API unavailable: using local cards.';
+    message = `Reason: ${reason}. The count was reset to 0.`;
+  } });
 ```
 - **Startup:** render; `busy = true`; `await source.shuffle()`; `syncShuffles()`; `busy = false`; render.
 - **`drawCards(n)`**: `const cards = await source.draw(n); syncShuffles(); return cards;` where `syncShuffles()`

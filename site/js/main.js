@@ -27,7 +27,10 @@ const forcedLocal = new URLSearchParams(location.search).get('source') === 'loca
 let state = createGame(rules, STARTING_BANKROLL);
 let busy = false;
 let hint = null;
-let message = forcedLocal ? 'Using local cards (?source=local).' : '';
+// The card-source notice stays on screen for the whole session (US-9), so the player always knows
+// they are on local cards. It lives apart from `message`, which is cleared at every deal.
+let sourceNotice = forcedLocal ? 'Using local cards (?source=local).' : '';
+let message = '';
 let messageTone = '';
 let countVisible = true;
 let seenShuffles = 0;
@@ -36,7 +39,9 @@ const source = pickCardSource({
   search: location.search,
   deckCount: rules.decks,
   onSwitch: (reason) => {
-    message = `Card API unavailable: using local cards. Reason: ${reason}. The count was reset to 0.`;
+    sourceNotice = 'Card API unavailable: using local cards.';
+    // The details only matter once, so they go in the per-round message.
+    message = `Reason: ${reason}. The count was reset to 0.`;
     messageTone = '';
   },
 });
@@ -69,6 +74,7 @@ function render() {
     legal: busy ? [] : legalActions(state),
     busy,
     hint,
+    sourceNotice,
     message,
     messageTone,
     countVisible,
